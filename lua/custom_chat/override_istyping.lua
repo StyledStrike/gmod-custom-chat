@@ -1,11 +1,15 @@
 -- Restore the "hands on the ear"
 -- behaviour from the default chat.
 local PLAYER = FindMetaTable( "Player" )
+local ENTITY = FindMetaTable( "Entity" )
 
 PLAYER.DefaultIsTyping = PLAYER.DefaultIsTyping or PLAYER.IsTyping
 
+local PLAYER_DefaultIsTyping = PLAYER.DefaultIsTyping
+local ENTITY_GetNWBool = ENTITY.GetNWBool
+
 function PLAYER:IsTyping()
-    return self:GetNWBool( "IsTyping", false ) or self:DefaultIsTyping()
+    return ENTITY_GetNWBool( self, "IsTyping", false ) or PLAYER_DefaultIsTyping( self )
 end
 
 if SERVER then
