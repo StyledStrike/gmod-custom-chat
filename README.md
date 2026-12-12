@@ -87,20 +87,12 @@ Only use data the client also has (teams, usergroups, networked variables) on th
 ```lua
 hook.Add( "CustomChatRegisterChannels", "police_channel_example", function()
     CustomChat.RegisterChannel( "police", {
-        -- Tab tooltip and tag text. Can be a language phrase.
-        name = "Police Radio",
-
-        -- Tab icon (optional)
-        icon = "icon16/shield.png",
-
-        -- Color of the tag on the "All" tab (optional)
-        tagColor = Color( 50, 100, 255 ),
-
-        -- Who can send messages to this channel (optional, defaults to everyone)
-        canSend = function( ply )
+        name = "Police Radio", -- Tab tooltip and tag text. Can be a language phrase.
+        icon = "icon16/shield.png", -- Tab icon (optional)
+        tagColor = Color( 50, 100, 255 ), -- Color of the tag on the "All" tab (optional)
+        canSend = function( ply ) -- Who can send messages to this channel (optional, defaults to everyone)
             return ply:isCP()
         end,
-
         -- Who can see messages from this channel (optional, defaults to everyone).
         -- "speaker" is nil when the client checks if the tab should be visible.
         canReceive = function( ply, speaker )
