@@ -12,7 +12,11 @@ A simple and customizable chat box that can format text, display images and emoj
 - [Fonts](#fonts)
 - [Whitelisted sites](#whitelisted-sites)
 - [Developer reference](#developer-reference)
+    - [Chat channels](#chat-channels)
     - [Hooks (quick links)](#hooks-quick-links)
+    - [CustomChatRegisterChannels](#customchatregisterchannels)
+    - [CustomChatShouldRegisterChannel](#customchatshouldregisterchannel)
+    - [CustomChatChannelRegistered](#customchatchannelregistered)
     - [CanEmbedCustomChat](#canembedcustomchat)
     - [CanFormatCustomChat](#canformatcustomchat)
     - [OverrideCustomChatTags](#overridecustomchattags)
@@ -70,8 +74,62 @@ By default, the chat box will only load pictures from trusted websites. You can 
 
 ## Developer reference
 
+### Chat channels
+
+Besides "All" and direct messages, channels are registered through `CustomChat.RegisterChannel`. Register them on **both server and client** (from a shared file), so both sides run the same checks:
+
+- The server only accepts messages from players who pass `canSend`, and only sends them to players who pass `canReceive`.
+- The client shows a channel tab to players who pass either check. Players who can only receive see it as read-only.
+- Every message also shows up on the "All" tab, with a `[Channel name]` tag.
+
+Only use data the client also has (teams, usergroups, networked variables) on these checks, otherwise the tabs shown to the player might not match what the server allows.
+
+```lua
+hook.Add( "CustomChatRegisterChannels", "police_channel_example", function()
+    CustomChat.RegisterChannel( "police", {
+        -- Tab tooltip and tag text. Can be a language phrase.
+        name = "Police Radio",
+
+        -- Tab icon (optional)
+        icon = "icon16/shield.png",
+
+        -- Color of the tag on the "All" tab (optional)
+        tagColor = Color( 50, 100, 255 ),
+
+        -- Who can send messages to this channel (optional, defaults to everyone)
+        canSend = function( ply )
+            return ply:isCP()
+        end,
+
+        -- Who can see messages from this channel (optional, defaults to everyone).
+        -- "speaker" is nil when the client checks if the tab should be visible.
+        canReceive = function( ply, speaker )
+            return ply:isCP()
+        end
+    } )
+end )
+```
+
+Channel IDs can only contain letters, numbers, `_`, `-` and `:`. `global` and SteamIDs are reserved. The built-in `team` channel is registered the same way, so it can be blocked with [CustomChatShouldRegisterChannel](#customchatshouldregisterchannel).
+
+Other functions (shared):
+
+| Function | Description |
+| --- | --- |
+| `CustomChat.UnregisterChannel( id )` | Removes a channel |
+| `CustomChat.GetChannel( id )` | Returns the channel data, or `nil` |
+| `CustomChat.GetChannels()` | Returns all channels, in registration order |
+| `CustomChat.CanSendToChannel( ply, id )` | Runs the channel's `canSend` check |
+| `CustomChat.CanReceiveFromChannel( ply, id, speaker )` | Runs the channel's `canReceive` check |
+| `CustomChat.ReloadChannels()` | Runs the `CustomChatRegisterChannels` hook again |
+
+> Tabs created with the client-only `CustomChat:CreateCustomChannel` can still display messages, but the server rejects messages sent to channels that are not registered.
+
 ### Hooks (quick links)
 
+- [CustomChatRegisterChannels](#customchatregisterchannels)
+- [CustomChatShouldRegisterChannel](#customchatshouldregisterchannel)
+- [CustomChatChannelRegistered](#customchatchannelregistered)
 - [CanEmbedCustomChat](#canembedcustomchat)
 - [CanFormatCustomChat](#canformatcustomchat)
 - [OverrideCustomChatTags](#overridecustomchattags)
@@ -80,6 +138,33 @@ By default, the chat box will only load pictures from trusted websites. You can 
 - [CustomChatHideJoinMessage](#customchathidejoinmessage)
 - [CustomChatPlayerInitialSpawn](#customchatplayerinitialspawn)
 - [PostPlayerSay](#postplayersay)
+
+### CustomChatRegisterChannels
+
+Runs on **both server and client** after the gamemode and all addons have loaded, and again on Lua refresh. Use it to register your channels with `CustomChat.RegisterChannel` (see [Chat channels](#chat-channels)).
+
+Channels registered inside this hook are removed and registered again on reload. Channels registered outside of it are kept.
+
+### CustomChatShouldRegisterChannel
+
+Return `false` to prevent a channel from being registered. Add it on **both server and client**, otherwise the client may show a tab the server does not accept.
+
+```lua
+hook.Add( "CustomChatShouldRegisterChannel", "no_team_chat_example", function( id, data )
+    -- Example: remove the built-in team chat
+    if id == "team" then return false end
+end )
+```
+
+### CustomChatChannelRegistered
+
+Runs on **both server and client** after a channel was registered, with the channel `id` and its data table.
+
+```lua
+hook.Add( "CustomChatChannelRegistered", "channel_log_example", function( id, channel )
+    print( "Registered chat channel: " .. channel.name )
+end )
+```
 
 ### CanEmbedCustomChat
 
