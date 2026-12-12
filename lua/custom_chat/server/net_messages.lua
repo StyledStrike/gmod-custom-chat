@@ -4,11 +4,14 @@ util.AddNetworkString( "customchat.say" )
 -- listen to messages from a "speaker".
 local function GetListeners( speaker, text, channel )
     local teamOnly = channel == "team"
-    local targets = teamOnly and team.GetPlayers( speaker:Team() ) or player.GetAll()
+    local isGlobal = channel == "global"
     local listeners = {}
 
-    for _, ply in ipairs( targets ) do
-        if hook.Run( "PlayerCanSeePlayersChat", text, teamOnly, ply, speaker, channel ) then
+    for _, ply in ipairs( player.GetAll() ) do
+        -- Include the speaker so send-only channels still echo back
+        local canReceive = isGlobal or ply == speaker or CustomChat.CanReceiveFromChannel( ply, channel, speaker )
+
+        if canReceive and hook.Run( "PlayerCanSeePlayersChat", text, teamOnly, ply, speaker, channel ) then
             listeners[#listeners + 1] = ply
         end
     end
@@ -49,11 +52,14 @@ net.Receive( "customchat.say", function( _, speaker )
     local teamOnly = channel == "team"
     local dmTarget = nil
 
-    -- Is this a DM?
     if util.SteamIDTo64( channel ) ~= "0" then
         dmTarget = player.GetBySteamID( channel )
         if not IsValid( dmTarget ) then return end
         if not CustomChat.GetConVarBool( "enable_dms" ) then return end
+
+    elseif channel ~= "global" then
+        if not CustomChat.GetChannel( channel ) then return end
+        if not CustomChat.CanSendToChannel( speaker, channel ) then return end
     end
 
     text = CustomChat.CleanupString( text )

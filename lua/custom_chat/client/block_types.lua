@@ -211,7 +211,8 @@ function Create.Image( url, link, cssClass, altText, safeFilter )
         Append( lines, "elHint.id = '%s';", safeguardId )
         Append( lines, "elHint.className = 'safeguard-hint';" )
         Append( lines, "elHint.textContent = '%s';", CustomChat.GetLanguageText( "click_to_reveal" ) )
-        Append( lines, "elHint.onclick = function(){ RemoveElementById('%s'); };", safeguardId )
+        -- Not by ID: the same message can exist on multiple channels
+        Append( lines, "elHint.onclick = function(){ if (this.parentElement) this.parentElement.removeChild(this); };" )
     else
         Append( lines, Create.Element( "img", "elImg" ) )
     end

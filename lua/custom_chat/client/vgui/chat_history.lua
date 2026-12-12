@@ -512,6 +512,22 @@ function AddMessage(message, chid, showAnimation, showTemporary) {
     }, TEMPORARY_LIFETIME);
 }
 
+function AddChannelTag(message, text) {
+    var elTag = document.createElement("span");
+    elTag.className = "channel-tag";
+    elTag.textContent = "[" + text + "] ";
+    elTag.style["opacity"] = "0.7";
+
+    var first = message.firstChild;
+
+    if (first && first.className == "timestamp")
+        message.insertBefore(elTag, first.nextSibling);
+    else
+        message.insertBefore(elTag, first);
+
+    return message;
+}
+
 function FindAndHighlight(text) {
     window.find(text, false, false, true);
 
@@ -782,7 +798,7 @@ local SafeString = string.JavascriptSafe
 
 --- Generates JS code that creates a message element based on "contents".
 --- "contents" must be a sequential table, containing strings, colors, and/or player entities.
-function PANEL:AppendContents( contents, channelId, showTimestamp )
+function PANEL:AppendContents( contents, channelId, showTimestamp, allTag )
     if not istable( contents ) then
         ErrorNoHalt( "Contents must be a table!" )
         return
@@ -896,7 +912,19 @@ elTimestamp.textContent = '%s ';
     local showAnimation = ( t > self.animationCooldown and self.animateMessages ) and "true" or "false"
     self.animationCooldown = t + 0.5
 
-    lines[#lines + 1] = ( "AddMessage(message, '%s', %s, %s);" ):format( SafeString( channelId ), showAnimation, showTemporary )
+    if not allTag then
+        lines[#lines + 1] = ( "AddMessage(message, '%s', %s, %s);" ):format( SafeString( channelId ), showAnimation, showTemporary )
+        self:QueueJavascript( table.concat( lines, "\n" ) )
+
+        return
+    end
+
+    -- Built twice instead of cloned, so click handlers work on both copies
+    table.insert( lines, 1, "var BuildMessage = function() {" )
+
+    lines[#lines + 1] = "return message; };"
+    lines[#lines + 1] = ( "AddMessage(BuildMessage(), '%s', %s, false);" ):format( SafeString( channelId ), showAnimation )
+    lines[#lines + 1] = ( "AddMessage(AddChannelTag(BuildMessage(), '%s'), 'global', %s, %s);" ):format( SafeString( allTag ), showAnimation, showTemporary )
 
     self:QueueJavascript( table.concat( lines, "\n" ) )
 end

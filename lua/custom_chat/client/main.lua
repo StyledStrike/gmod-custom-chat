@@ -236,14 +236,80 @@ function CustomChat:AddMessage( contents, channelId )
     end
 
     if not self.frame.channels[channelId] then
-        -- If this is not a DM, ignore this message
-        if not dmSpeaker then return end
+        if dmSpeaker then
+            local channel = self.frame:CreateChannel( channelId, dmSpeaker:Nick(), dmSpeaker )
+            channel.isDM = true
 
-        local channel = self.frame:CreateChannel( channelId, dmSpeaker:Nick(), dmSpeaker )
-        channel.isDM = true
+        elseif self.GetChannel( channelId ) then
+            self:SyncChannelTabs()
+
+            -- Trust the server if our own checks disagree
+            if not self.frame.channels[channelId] then
+                local channel = self:CreateRegisteredChannelTab( channelId )
+                channel.keepOpen = true
+            end
+        else
+            return
+        end
     end
 
     self.frame:AppendContents( contents, channelId, self.Config.timestamps )
+end
+
+function CustomChat:CreateRegisteredChannelTab( id )
+    local data = self.GetChannel( id )
+    local channel = self.frame:CreateChannel( id, language.GetPhrase( data.name ), data.icon or "icon16/comments.png" )
+
+    channel.isRegistered = true
+    local ply = LocalPlayer()
+    channel.readOnly = not ( IsValid( ply ) and self.CanSendToChannel( ply, id ) )
+
+    return channel
+end
+
+function CustomChat:SyncChannelTabs()
+    local frame = self.frame
+    if not IsValid( frame ) then return end
+
+    local ply = LocalPlayer()
+    if not IsValid( ply ) then return end
+
+    local activeChanged = false
+
+    for _, data in ipairs( self.GetChannels() ) do
+        local id = data.id
+        local canSend = self.CanSendToChannel( ply, id )
+        local hasAccess = canSend or self.CanReceiveFromChannel( ply, id )
+        local channel = frame.channels[id]
+
+        if channel and not channel.isRegistered then
+            continue
+        end
+
+        if hasAccess or ( channel and channel.keepOpen ) then
+            if not channel then
+                channel = self:CreateRegisteredChannelTab( id )
+            end
+
+            if channel.readOnly == canSend then
+                channel.readOnly = not canSend
+                activeChanged = activeChanged or frame.lastChannelId == id
+            end
+
+        elseif channel then
+            frame:RemoveChannel( id )
+        end
+    end
+
+    for id, channel in pairs( frame.channels ) do
+        if channel.isRegistered and not self.GetChannel( id ) then
+            frame:RemoveChannel( id )
+        end
+    end
+
+    if activeChanged then
+        frame:UpdateEntryLabel()
+    end
 end
 
 function CustomChat:CreateCustomChannel( id, tooltip, icon )
@@ -463,6 +529,8 @@ local function CustomChat_Open( pcalled )
         CustomChat:CreateFrame()
     end
 
+    CustomChat:SyncChannelTabs()
+
     CustomChat.frame:MakePopup()
     CustomChat.frame:SetMouseInputEnabled( true )
     CustomChat.frame:SetKeyboardInputEnabled( true )
@@ -536,9 +604,17 @@ local function CustomChat_HUDShouldDraw( name )
     if name == "CHudChat" then return false end
 end
 
+local nextChannelSync = 0
+
 local function CustomChat_Think()
     local frame = CustomChat.frame
     if not frame then return end
+
+    -- Picks up team/job changes while the chat is open
+    if CustomChat.isOpen and RealTime() > nextChannelSync then
+        nextChannelSync = RealTime() + 1
+        CustomChat:SyncChannelTabs()
+    end
 
     if gui.IsGameUIVisible() then
         if frame:IsVisible() then
@@ -716,7 +792,7 @@ hook.Add( "InitPostEntity", "CustomChat.PostInit", function()
             CustomChat.lastReceivedMessage = CustomChat.lastReceivedMessage or {
                 speaker = ply,
                 text = text,
-                channel = "global"
+                channel = isTeam and "team" or "global"
             }
 
             local ret = CustomChat.Tags:AddMessageWithCustomTags( ply, text, isTeam, isDead )
