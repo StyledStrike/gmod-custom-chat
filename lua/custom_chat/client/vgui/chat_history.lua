@@ -512,11 +512,15 @@ function AddMessage(message, chid, showAnimation, showTemporary) {
     }, TEMPORARY_LIFETIME);
 }
 
-function AddChannelTag(message, text) {
+function AddChannelTag(message, text, color) {
     var elTag = document.createElement("span");
     elTag.className = "channel-tag";
     elTag.textContent = "[" + text + "] ";
-    elTag.style["opacity"] = "0.7";
+
+    if (color)
+        elTag.style["color"] = color;
+    else
+        elTag.style["opacity"] = "0.7";
 
     var first = message.firstChild;
 
@@ -798,7 +802,7 @@ local SafeString = string.JavascriptSafe
 
 --- Generates JS code that creates a message element based on "contents".
 --- "contents" must be a sequential table, containing strings, colors, and/or player entities.
-function PANEL:AppendContents( contents, channelId, showTimestamp, allTag )
+function PANEL:AppendContents( contents, channelId, showTimestamp, allTag, allTagColor )
     if not istable( contents ) then
         ErrorNoHalt( "Contents must be a table!" )
         return
@@ -924,7 +928,9 @@ elTimestamp.textContent = '%s ';
 
     lines[#lines + 1] = "return message; };"
     lines[#lines + 1] = ( "AddMessage(BuildMessage(), '%s', %s, false);" ):format( SafeString( channelId ), showAnimation )
-    lines[#lines + 1] = ( "AddMessage(AddChannelTag(BuildMessage(), '%s'), 'global', %s, %s);" ):format( SafeString( allTag ), showAnimation, showTemporary )
+    local tagColor = allTagColor and ( "'" .. ColorToRGB( allTagColor ) .. "'" ) or "null"
+
+    lines[#lines + 1] = ( "AddMessage(AddChannelTag(BuildMessage(), '%s', %s), 'global', %s, %s);" ):format( SafeString( allTag ), tagColor, showAnimation, showTemporary )
 
     self:QueueJavascript( table.concat( lines, "\n" ) )
 end

@@ -6,6 +6,7 @@
         CustomChat.RegisterChannel( "police", {
             name = "Police Radio",
             icon = "icon16/shield.png",
+            tagColor = Color( 50, 100, 255 ), -- color of the [Police Radio] tag on the "All" tab
             canSend = function( ply ) return ply:isCP() end,
             canReceive = function( ply, speaker ) return ply:isCP() end -- speaker is nil for tab visibility checks
         } )
@@ -51,6 +52,12 @@ function CustomChat.RegisterChannel( id, data )
 
     if data.canReceive ~= nil and type( data.canReceive ) ~= "function" then
         error( "CustomChat.RegisterChannel: canReceive must be a function", 2 )
+    end
+
+    local tagColor = data.tagColor
+
+    if tagColor ~= nil and not ( istable( tagColor ) and isnumber( tagColor.r ) and isnumber( tagColor.g ) and isnumber( tagColor.b ) ) then
+        error( "CustomChat.RegisterChannel: tagColor must be a Color", 2 )
     end
 
     if hook.Run( "CustomChatShouldRegisterChannel", id, data ) == false then
@@ -154,6 +161,7 @@ hook.Add( "CustomChatRegisterChannels", "CustomChat.BuiltInChannels", function()
     CustomChat.RegisterChannel( "team", {
         name = "custom_chat.channel.team",
         icon = CustomChat.TEAM_CHAT_ICON,
+        tagColor = Color( 20, 160, 35 ),
 
         canReceive = function( ply, speaker )
             return speaker == nil or ply:Team() == speaker:Team()
