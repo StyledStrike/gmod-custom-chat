@@ -854,7 +854,7 @@ function PANEL:AppendContents( contents, channelId, showTimestamp, allTag, allTa
 
     -- Then, convert the blocks into JS code,
     -- and it will create the HTML elements for us
-    local lines = { "var message = document.createElement('div');" }
+    local lines = { "function BuildMessage() {", "var message = document.createElement('div');" }
 
     if showTimestamp then
         lines[#lines + 1] = Format( [[
@@ -916,21 +916,16 @@ elTimestamp.textContent = '%s ';
     local showAnimation = ( t > self.animationCooldown and self.animateMessages ) and "true" or "false"
     self.animationCooldown = t + 0.5
 
-    if not allTag then
-        lines[#lines + 1] = ( "AddMessage(message, '%s', %s, %s);" ):format( SafeString( channelId ), showAnimation, showTemporary )
-        self:QueueJavascript( table.concat( lines, "\n" ) )
+    lines[#lines + 1] = "return message; }"
 
-        return
+    if allTag then
+        local tagColor = allTagColor and ( "'" .. ColorToRGB( allTagColor ) .. "'" ) or "null"
+
+        lines[#lines + 1] = ( "AddMessage(BuildMessage(), '%s', %s, false);" ):format( SafeString( channelId ), showAnimation )
+        lines[#lines + 1] = ( "AddMessage(AddChannelTag(BuildMessage(), '%s', %s), 'global', %s, %s);" ):format( SafeString( allTag ), tagColor, showAnimation, showTemporary )
+    else
+        lines[#lines + 1] = ( "AddMessage(BuildMessage(), '%s', %s, %s);" ):format( SafeString( channelId ), showAnimation, showTemporary )
     end
-
-    -- Built twice instead of cloned, so click handlers work on both copies
-    table.insert( lines, 1, "var BuildMessage = function() {" )
-
-    lines[#lines + 1] = "return message; };"
-    lines[#lines + 1] = ( "AddMessage(BuildMessage(), '%s', %s, false);" ):format( SafeString( channelId ), showAnimation )
-    local tagColor = allTagColor and ( "'" .. ColorToRGB( allTagColor ) .. "'" ) or "null"
-
-    lines[#lines + 1] = ( "AddMessage(AddChannelTag(BuildMessage(), '%s', %s), 'global', %s, %s);" ):format( SafeString( allTag ), tagColor, showAnimation, showTemporary )
 
     self:QueueJavascript( table.concat( lines, "\n" ) )
 end
