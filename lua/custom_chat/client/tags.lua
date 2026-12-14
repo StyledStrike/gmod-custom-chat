@@ -29,7 +29,7 @@ function Tags:GetNameColor( ply )
     return GAMEMODE:GetTeamColor( ply )
 end
 
-function Tags:AddMessageWithCustomTags( ply, text, isTeam, isDead )
+function Tags:AddMessageWithCustomTags( ply, text, _isTeam, isDead )
     if not IsValid( ply ) or not ply:IsPlayer() then return end
 
     local parts = Tags:GetParts( ply )
@@ -52,11 +52,6 @@ function Tags:AddMessageWithCustomTags( ply, text, isTeam, isDead )
 
     local function Insert( item )
         message[#message + 1] = item
-    end
-
-    if isTeam then
-        Insert( Color( 20, 160, 35 ) )
-        Insert( "(TEAM) " )
     end
 
     if isDead then
