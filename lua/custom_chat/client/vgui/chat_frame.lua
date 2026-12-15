@@ -1,7 +1,9 @@
+local entryFontSize = math.floor( ScrH() * 0.019 )
+
 surface.CreateFont( "CustomChatEntry", {
     font = "Roboto",
     extended = true,
-    size = math.floor( ScrH() * 0.019 ),
+    size = entryFontSize,
     weight = 400,
     blursize = 0,
     scanlines = 0,
@@ -57,12 +59,6 @@ function PANEL:Init()
 
     self.entryDock.Paint = function( s, w, h )
         draw.RoundedBox( 0, 0, 0, w, h, s._backgroundColor )
-
-        if not s._calculatedFontHeight then
-            surface.SetFont( "CustomChatEntry" )
-            local _, textH = surface.GetTextSize( "A" )
-            s._calculatedFontHeight = textH
-        end
     end
 
     self.entryDock._originalPerformLayout = self.entryDock.PerformLayout
@@ -83,8 +79,13 @@ function PANEL:Init()
     end
 
     self.entry.GetLineCount = function( s )
-        local _, lineCount = string.gsub( s:GetText(), "\n", "\n" )
-        return math.Clamp( lineCount + 1, 1, 5 )
+        local maxWidth = s:GetWide() - 5 -- 3 pixels on the left, 2 on the right, consistent regardless of font
+
+        surface.SetFont( s:GetFont() )
+        local width, height = surface.GetTextSize( s:GetText() ) -- Takes care of newlines
+        local lines = ( height / entryFontSize ) + math.floor( width / maxWidth )
+
+        return math.Clamp( lines, 1, 5 )
     end
 
     self.entry.OnChange = function( s )
@@ -143,7 +144,7 @@ function PANEL:Init()
         local lineCount = self.entry:GetLineCount()
 
         self.entry._multilineMode = lineCount > 1
-        s:SetTall( lineCount * ( s._calculatedFontHeight or 20 ) * 1.3 )
+        s:SetTall( lineCount * ( entryFontSize + 1 ) )
     end
 
     local emojisButton = vgui.Create( "DImageButton", self.entryDock )
