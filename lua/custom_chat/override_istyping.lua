@@ -22,16 +22,8 @@ end
 
 if CLIENT then
     function CustomChat.SetTyping( isTyping )
-        local ply = LocalPlayer()
-
-        if ply:GetNWBool( "IsTyping" ) == isTyping then
-            return
-        end
-
         net.Start( "customchat.is_typing", false )
         net.WriteBool( isTyping )
         net.SendToServer()
-
-        ply:SetNWBool( "IsTyping", isTyping )
     end
 end
