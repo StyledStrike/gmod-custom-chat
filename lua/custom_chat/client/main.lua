@@ -469,7 +469,6 @@ local function CustomChat_Open( pcalled )
     CustomChat.frame:OpenChat()
 
     CustomChat.isOpen = true
-    CustomChat.SetTyping( true )
 
     -- Make sure the gamemode and other addons know we are chatting
     hook.Run( "StartChat", CustomChat.isUsingTeamOnly == true )
@@ -483,7 +482,6 @@ local function CustomChat_Close()
     CustomChat.frame:SetKeyboardInputEnabled( false )
 
     CustomChat.isOpen = false
-    CustomChat.SetTyping( false )
 
     gui.EnableScreenClicker( false )
 
