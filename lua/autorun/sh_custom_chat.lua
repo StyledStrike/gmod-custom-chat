@@ -222,6 +222,9 @@ if SERVER then
     include( "custom_chat/override_istyping.lua" )
     AddCSLuaFile( "custom_chat/override_istyping.lua" )
 
+    include( "custom_chat/channels.lua" )
+    AddCSLuaFile( "custom_chat/channels.lua" )
+
     -- Server files
     include( "custom_chat/server/main.lua" )
     include( "custom_chat/server/net_config.lua" )
@@ -255,6 +258,7 @@ if CLIENT then
 
     -- Shared files
     include( "custom_chat/override_istyping.lua" )
+    include( "custom_chat/channels.lua" )
 
     -- Client files
     include( "custom_chat/client/config.lua" )

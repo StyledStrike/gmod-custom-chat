@@ -157,7 +157,6 @@ function PANEL:Init()
     end
 
     self:CreateChannel( "global", L"channel.global", "icon16/world.png" )
-    self:CreateChannel( "team", L"channel.team", CustomChat.TEAM_CHAT_ICON )
 
     self:SetActiveChannel( "global" )
     self:LoadThemeData()
@@ -231,10 +230,10 @@ function PANEL:OpenChat()
     self:SetTemporaryMode( false )
     self.isChatOpen = true
 
-    if CustomChat.isUsingTeamOnly == true then
+    if CustomChat.isUsingTeamOnly == true and self.channels["team"] then
         self:SetActiveChannel( "team" )
     else
-        if self.lastChannelId == "team" then
+        if self.lastChannelId == "team" or not self.channels[self.lastChannelId] then
             self.lastChannelId = nil
         end
 
@@ -365,7 +364,23 @@ function PANEL:SetActiveChannel( id )
         c.isSelected = chid == id
     end
 
-    if id == "team" then
+    self:UpdateEntryLabel()
+
+    if self.isChatOpen then
+        self.entry:RequestFocus()
+        self:UpdateChannelList()
+    end
+end
+
+function PANEL:UpdateEntryLabel()
+    local id = self.lastChannelId
+    local channel = self.channels[id]
+    if not channel then return end
+
+    if channel.readOnly then
+        self:SetEntryLabel( L( "channel.read_only" ) .. " (" .. channel.name .. ")" )
+
+    elseif id == "team" then
         local color = team.GetColor( LocalPlayer():Team() )
 
         color.r = color.r * 0.3
@@ -380,11 +395,6 @@ function PANEL:SetActiveChannel( id )
 
     else
         self:SetEntryLabel( L( "say" ) .. " (" .. channel.name .. ")" )
-    end
-
-    if self.isChatOpen then
-        self.entry:RequestFocus()
-        self:UpdateChannelList()
     end
 end
 
@@ -438,7 +448,16 @@ function PANEL:AppendContents( contents, channelId, showTimestamp )
         self:SetChannelNotificationCount( channelId, channel.missedCount )
     end
 
-    self.history:AppendContents( contents, channelId, showTimestamp )
+    local allTag, allTagColor = nil, nil
+
+    if channelId ~= "global" then
+        local registered = CustomChat.GetChannel( channelId )
+
+        allTag = channel.isDM and ( "DM: " .. channel.name ) or channel.name
+        allTagColor = registered and registered.tagColor
+    end
+
+    self.history:AppendContents( contents, channelId, showTimestamp, allTag, allTagColor )
 end
 
 function PANEL:AppendAtCaret( text )
@@ -456,6 +475,12 @@ end
 
 function PANEL:SubmitMessage()
     local text = CustomChat.CleanupString( self.entry:GetText() )
+    local channel = self.channels[self.lastChannelId]
+
+    if channel and channel.readOnly and string.len( text ) > 0 then
+        surface.PlaySound( "resource/warning.wav" )
+        return
+    end
 
     if string.len( text ) > 0 then
         local history = self.entry.History
