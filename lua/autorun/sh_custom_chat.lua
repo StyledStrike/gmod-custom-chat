@@ -30,6 +30,8 @@ if CLIENT then
         ["sugoe"] = "Sugoe Script",
         ["roboto"] = "Roboto"
     }
+
+    CustomChat.teamChatOpenChannel = "team"
 end
 
 if SERVER then
