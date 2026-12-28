@@ -455,6 +455,9 @@ function PANEL:AppendContents( contents, channelId, showTimestamp )
         local registered = CustomChat.GetChannel( channelId )
 
         allTag = channel.isDM and ( "DM: " .. channel.name ) or channel.name
+        if registered and registered.prefix then
+            allTag = language.GetPhrase( registered.prefix )
+        end
         allTagColor = registered and registered.tagColor
         textColor = registered and registered.textColor
     end
