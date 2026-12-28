@@ -7,6 +7,7 @@
             name = "Police Radio",
             icon = "icon16/shield.png",
             tagColor = Color( 50, 100, 255 ), -- color of the [Police Radio] tag on the "All" tab
+            textColor = Color( 200, 220, 255 ), -- default color of the message text
             canSend = function( ply ) return ply:isCP() end,
             canReceive = function( ply, speaker ) return ply:isCP() end -- speaker is nil for tab visibility checks
         } )
@@ -54,10 +55,12 @@ function CustomChat.RegisterChannel( id, data )
         error( "CustomChat.RegisterChannel: canReceive must be a function", 2 )
     end
 
-    local tagColor = data.tagColor
+    for _, colorKey in ipairs( { "tagColor", "textColor" } ) do
+        local color = data[colorKey]
 
-    if tagColor ~= nil and not ( istable( tagColor ) and isnumber( tagColor.r ) and isnumber( tagColor.g ) and isnumber( tagColor.b ) ) then
-        error( "CustomChat.RegisterChannel: tagColor must be a Color", 2 )
+        if color ~= nil and not ( istable( color ) and isnumber( color.r ) and isnumber( color.g ) and isnumber( color.b ) ) then
+            error( "CustomChat.RegisterChannel: " .. colorKey .. " must be a Color", 2 )
+        end
     end
 
     if hook.Run( "CustomChatShouldRegisterChannel", id, data ) == false then

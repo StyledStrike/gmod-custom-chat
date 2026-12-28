@@ -90,6 +90,7 @@ hook.Add( "CustomChatRegisterChannels", "police_channel_example", function()
         name = "Police Radio", -- Tab tooltip and tag text. Can be a language phrase.
         icon = "icon16/shield.png", -- Tab icon (optional)
         tagColor = Color( 50, 100, 255 ), -- Color of the tag on the "All" tab (optional)
+        textColor = Color( 200, 220, 255 ), -- Default color of the message text (optional)
         canSend = function( ply ) -- Who can send messages to this channel (optional, defaults to everyone)
             return ply:isCP()
         end,

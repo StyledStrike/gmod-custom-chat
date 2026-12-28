@@ -802,7 +802,7 @@ local SafeString = string.JavascriptSafe
 
 --- Generates JS code that creates a message element based on "contents".
 --- "contents" must be a sequential table, containing strings, colors, and/or player entities.
-function PANEL:AppendContents( contents, channelId, showTimestamp, allTag, allTagColor )
+function PANEL:AppendContents( contents, channelId, showTimestamp, allTag, allTagColor, textColor )
     if not istable( contents ) then
         ErrorNoHalt( "Contents must be a table!" )
         return
@@ -869,7 +869,7 @@ elTimestamp.textContent = '%s ';
     local ctx = {
         panel = self,
         font = "",
-        color = color_white
+        color = textColor or color_white
     }
 
     for _, b in ipairs( blocks ) do

@@ -449,16 +449,17 @@ function PANEL:AppendContents( contents, channelId, showTimestamp )
         self:SetChannelNotificationCount( channelId, channel.missedCount )
     end
 
-    local allTag, allTagColor = nil, nil
+    local allTag, allTagColor, textColor = nil, nil, nil
 
     if channelId ~= "global" then
         local registered = CustomChat.GetChannel( channelId )
 
         allTag = channel.isDM and ( "DM: " .. channel.name ) or channel.name
         allTagColor = registered and registered.tagColor
+        textColor = registered and registered.textColor
     end
 
-    self.history:AppendContents( contents, channelId, showTimestamp, allTag, allTagColor )
+    self.history:AppendContents( contents, channelId, showTimestamp, allTag, allTagColor, textColor )
 end
 
 function PANEL:AppendAtCaret( text )
