@@ -231,10 +231,10 @@ function PANEL:OpenChat()
     self:SetTemporaryMode( false )
     self.isChatOpen = true
 
-    if CustomChat.isUsingTeamOnly == true and self.channels["team"] then
-        self:SetActiveChannel( "team" )
+    if CustomChat.isUsingTeamOnly == true and self.channels[CustomChat.teamChatOpenChannel] then
+        self:SetActiveChannel( CustomChat.teamChatOpenChannel )
     else
-        if self.lastChannelId == "team" or not self.channels[self.lastChannelId] then
+        if self.lastChannelId == CustomChat.teamChatOpenChannel or not self.channels[self.lastChannelId] then
             self.lastChannelId = nil
         end
 
