@@ -29,7 +29,7 @@ function Tags:GetNameColor( ply )
     return GAMEMODE:GetTeamColor( ply )
 end
 
-function Tags:AddMessageWithCustomTags( ply, text, _isTeam, isDead )
+function Tags:AddMessageWithCustomTags( ply, text, isTeam, isDead )
     if not IsValid( ply ) or not ply:IsPlayer() then return end
 
     local parts = Tags:GetParts( ply )
@@ -65,7 +65,9 @@ function Tags:AddMessageWithCustomTags( ply, text, _isTeam, isDead )
         end
     end
 
-    local messageColor = Color( 255, 255, 255 )
+    local channelId = CustomChat.lastReceivedMessage and CustomChat.lastReceivedMessage.channel or ( isTeam and "team" or "global" )
+    local channel = CustomChat.GetChannel( channelId )
+    local messageColor = channel and channel.textColor or Color( 255, 255, 255 )
 
     if parts and #parts > 0 then
         for _, v in ipairs( parts ) do

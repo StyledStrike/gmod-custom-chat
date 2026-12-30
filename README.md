@@ -88,8 +88,10 @@ Only use data the client also has (teams, usergroups, networked variables) on th
 hook.Add( "CustomChatRegisterChannels", "police_channel_example", function()
     CustomChat.RegisterChannel( "police", {
         name = "Police Radio", -- Tab tooltip and tag text. Can be a language phrase.
+        prefix = "POLICE", -- Text shown in the [tag] on the "All" tab. Can be a language phrase. Defaults to name (optional)
         icon = "icon16/shield.png", -- Tab icon (optional)
         tagColor = Color( 50, 100, 255 ), -- Color of the tag on the "All" tab (optional)
+        textColor = Color( 200, 220, 255 ), -- Default color of the message text (optional)
         canSend = function( ply ) -- Who can send messages to this channel (optional, defaults to everyone)
             return ply:isCP()
         end,
@@ -101,6 +103,10 @@ hook.Add( "CustomChatRegisterChannels", "police_channel_example", function()
     } )
 end )
 ```
+
+Message text without its own color uses the channel's `textColor` (white by default). Custom chat tag message colors and inline `<r,g,b>` colors override it.
+
+Set `prefix` to show a different text in the `[PREFIX]` tag on the "All" tab while keeping a longer channel `name` for the tab tooltip. It defaults to `name`.
 
 Channel IDs can only contain letters, numbers, `_`, `-` and `:`. `global` and SteamIDs are reserved. The built-in `team` channel is registered the same way, so it can be blocked with [CustomChatShouldRegisterChannel](#customchatshouldregisterchannel).
 
